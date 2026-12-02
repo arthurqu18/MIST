@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>MIST - Análise de Dados</title>
+  <title>MIST - Análise de Dados</title>
+  <link rel="icon" type="image/png" href="imgs/favicon.png">
   <style>
     /* Reset e estilos globais */
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -60,7 +62,7 @@
       gap: 25px;
     }
 
-    #card1, #card2, #card6 { grid-column: 1 / -1; }
+    #card1, #card2, #card6, #card7 { grid-column: 1 / -1; }
     #card4 { grid-column: 1 / 2; }
     #card5 { grid-column: 2 / 3; }
 
@@ -214,10 +216,46 @@
     .toast.success { background: #48bb78; }
     .toast.info { background: #667eea; }
 
+    /* Layout interno do card do TabPFN */
+    .tabpfn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .tabpfn-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tabpfn-guide {
+      background: #f8f9ff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 0.9rem;
+      color: #4a5568;
+      line-height: 1.6;
+    }
+
+    .tabpfn-warning {
+      margin-top: 16px;
+      background-color: #fff5f5;
+      border-left: 4px solid #e53e3e;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: #c53030;
+      line-height: 1.4;
+    }
+
     /* Responsividade */
     @media (max-width: 1024px) {
       .container { grid-template-columns: 1fr; }
       #card4, #card5 { grid-column: 1 / -1; }
+      .tabpfn-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -237,7 +275,7 @@
         <div class="upload-area" id="uploadArea">
           <input type="file" id="input_file" accept=".csv,.xlsx,.xls,.parquet" hidden>
           <div class="upload-content">
-            <p>Clique ou arraste seu arquivo aqui (.csv ou .parquet)</p>
+            <p>Clique ou arraste seu arquivo aqui (.csv, .parquet, .xlsx ou .xls)</p>
             <span id="fileName" style="font-weight:bold; color:#667eea;"></span>
           </div>
         </div>
@@ -252,6 +290,45 @@
         </div>
       </div>
 
+    
+      <div class="card" id="card7">
+        <h2>⚙️ Uso do TabPFN</h2>
+        <div class="tabpfn-grid">
+          <!-- Coluna esquerda: controles -->
+          <div class="tabpfn-controls">
+            <p style="font-size: 0.9rem; color: #4a5568; line-height: 1.5;">
+              A ferramenta utiliza a API da <strong>Prior Labs</strong> para executar o TabPFN. Se deseja utilizá-lo, mantenha a opção marcada e cole sua chave abaixo.
+            </p>
+            <label style="display:flex; align-items:center; gap:10px; font-size:0.95rem; font-weight:500; cursor:pointer;">
+              <input id="checkbox_usar_tabpfn" type="checkbox" checked>
+              Usar TabPFN
+            </label>
+            <label style="display:flex; flex-direction:column; gap:6px; font-size:0.9rem;">
+              API Key da Prior Labs
+              <input id="input_priorlabs_api_key" type="password" placeholder="Cole a API key aqui" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd;">
+            </label>
+          </div>
+
+          <!-- Coluna direita: instruções -->
+          <div class="tabpfn-guide">
+            <p style="margin-bottom: 8px; font-weight: 600; color: #2d3748;">
+              Como obter sua chave:
+            </p>
+            <ol style="margin: 0; padding-left: 20px;">
+              <li>Acesse <a href="https://ux.priorlabs.ai" target="_blank" style="color: #667eea;">ux.priorlabs.ai</a></li>
+              <li>Faça login ou registre-se</li>
+              <li>Aceite a licença na aba <strong>Licenses</strong></li>
+              <li>Crie e copie sua API Key em <a href="https://ux.priorlabs.ai/api/keys" target="_blank" style="color: #667eea;">ux.priorlabs.ai/api/keys</a></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="tabpfn-warning">
+          ⚠️ <em>O TabPFN é um modelo baseado em Transformers e pode demandar um tempo considerável para execução.</em>
+        </div>
+      </div>
+
+      
       <div class="card" id="card4">
         <h2>📐 Seleção para Quadrantes</h2>
         <p style="margin-bottom: 10px; font-size: 0.9rem;">Configurações de treinamento/teste e escolha das features:</p>
@@ -273,6 +350,35 @@
         <div id="checkbox_quadrantes" class="checkbox-group">
           <p class="placeholder">Carregue um arquivo primeiro.</p>
         </div>
+
+        <p style="margin: 15px 0 10px; font-size: 0.9rem;">Algoritmos para avaliação:</p>
+        <div id="checkbox_algoritmos_quadrantes" class="checkbox-group">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" value="média" id="alg_quad_media" checked>
+            <label for="alg_quad_media" style="font-size:0.85rem; cursor:pointer;">Média</label>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" value="zero" id="alg_quad_zero">
+            <label for="alg_quad_zero" style="font-size:0.85rem; cursor:pointer;">Zero</label>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" value="knn" id="alg_quad_knn" checked>
+            <label for="alg_quad_knn" style="font-size:0.85rem; cursor:pointer;">KNN</label>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" value="mice" id="alg_quad_mice" checked>
+            <label for="alg_quad_mice" style="font-size:0.85rem; cursor:pointer;">MICE</label>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" value="missforest" id="alg_quad_missforest" checked>
+            <label for="alg_quad_missforest" style="font-size:0.85rem; cursor:pointer;">MissForest</label>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" value="tabpfn" id="alg_quad_tabpfn" checked>
+            <label for="alg_quad_tabpfn" style="font-size:0.85rem; cursor:pointer;">TabPFN</label>
+          </div>
+        </div>
+
         <button id="btn_selecao_quadrantes" style="margin-top: 15px; width: 100%;">Gerar Quadrantes</button>
       </div>
 
@@ -354,17 +460,19 @@
         // Busca estatísticas
         const resDesc = await fetch('http://localhost:8000/describe', { method: 'POST', body: formData });
         const dataDesc = await resDesc.json();
+        if (!resDesc.ok) throw new Error(dataDesc.detail || "Erro ao ler o arquivo.");   // <-- ADICIONAR
 
         // Busca NaNs
         const resNans = await fetch('http://localhost:8000/colunas_nans', { method: 'POST', body: formData });
         const dataNans = await resNans.json();
+        if (!resNans.ok) throw new Error(dataNans.detail || "Erro ao contar NaNs.");     // <-- ADICIONAR
 
         renderizarTabelaMestra(dataDesc, dataNans);
         popularCheckboxes(Object.keys(dataDesc.describe));
 
       } catch (err) {
         console.error(err);
-        alert("Erro ao conectar com o servidor.");
+        alert(err.message || "Erro ao conectar com o servidor.");   // <-- ERA: alert("Erro ao conectar com o servidor.");
       } finally {
         btn.disabled = false;
         btn.innerHTML = 'Enviar Arquivo';
@@ -439,9 +547,13 @@
       const selected = Array.from(document.querySelectorAll('#checkbox_quadrantes input:checked')).map(i => i.value);
       if (selected.length === 0) return alert("Selecione ao menos uma feature.");
 
+      const selectedAlgs = Array.from(document.querySelectorAll('#checkbox_algoritmos_quadrantes input:checked')).map(i => i.value);
+      if (selectedAlgs.length === 0) return alert("Selecione ao menos um algoritmo.");
       const n_Splits = Number(document.getElementById('input_n_splits').value)
       const windowSize = Number(document.getElementById('input_window_size').value);
       const testWindowSize = Number(document.getElementById('input_test_window_size').value);
+      const usarTabpfn = document.getElementById('checkbox_usar_tabpfn').checked;
+      const priorlabsApiKey = document.getElementById('input_priorlabs_api_key').value.trim();
       if (!Number.isInteger(n_Splits) || n_Splits < 1) {
         return alert("Informe um numero de split válido (>= 1).");
       }
@@ -452,7 +564,17 @@
         return alert("Informe um test window size válido (>= 1).");
       }
       
-      showNotification('O TabPFN utiliza o CUDA da Nvidia para um melhor processamento dos dados, caso não tenha Nvidia, ele utilizara a CPU do seu computador. TabPFN é utilizado na `Seleção de Quadrantes` e pode ser escolhido como o algoritmo que irá imputar os dados na seção `Imputação de Dados`', 'info', 15000);
+      if (n_Splits < windowSize + testWindowSize) {
+        return alert("A quantidade de folds deve ser maior ou igual à soma de Train window size e Test window size.");
+      }
+
+      if (selectedAlgs.includes('tabpfn') && !usarTabpfn) {
+        return alert("Ative 'Usar TabPFN' na configuração acima ou desmarque o TabPFN nos algoritmos.");
+      }
+
+      if (selectedAlgs.includes('tabpfn') && !priorlabsApiKey) {
+        return alert("Não é possível rodar o TabPFN sem a chave API. Favor desmarcar o TabPFN ou inserir a API Key.");
+      }
 
       const btn = this;
       btn.disabled = true;
@@ -462,13 +584,25 @@
       formData.append('file', uploadedFile);
       const params = new URLSearchParams();
       selected.forEach(s => params.append('lista_features', s));
+      selectedAlgs.forEach(alg => params.append('lista_algoritmos', alg));
       params.append('n_splits', String(n_Splits));
       params.append('window_size', String(windowSize));
       params.append('test_window_size', String(testWindowSize));
+      params.append('usar_tabpfn', String(usarTabpfn));
+      if (priorlabsApiKey) params.append('priorlabs_api_key', priorlabsApiKey);
 
       try {
         const res = await fetch(`http://localhost:8000/info_quadrantes?${params.toString()}`, { method: 'POST', body: formData });
         const data = await res.json();
+
+        
+        
+        if (!res.ok) {
+          
+          // O FastAPI por padrão lança respostas de erro na chave { "detail": "mensagem..." }
+          const mensagemErro = data.detail || "Erro inesperado ao processar os dados.";
+          throw new Error(mensagemErro);
+        }
         
         let html = '';
         data.forEach(item => {
@@ -489,7 +623,8 @@
         });
         document.getElementById('resultado_quadrantes').innerHTML = html;
       } catch (err) {
-        alert("Erro ao gerar quadrantes.");
+        // Exibe a mensagem capturada da API ou um erro de rede genérico
+        alert(err.message || "Erro de conexão ao gerar quadrantes.");
       } finally {
         btn.disabled = false;
         btn.innerHTML = 'Gerar Quadrantes';
@@ -501,8 +636,20 @@
       const imputar = Array.from(document.querySelectorAll('#checkbox_imputar input:checked')).map(i => i.value);
       const ignorar = Array.from(document.querySelectorAll('#checkbox_ignorar input:checked')).map(i => i.value);
       const metodo = document.getElementById('meuSelect').value;
+      const usarTabpfn = document.getElementById('checkbox_usar_tabpfn').checked;
+      const priorlabsApiKey = document.getElementById('input_priorlabs_api_key').value.trim();
 
       if (imputar.length === 0) return alert("Selecione features para imputar.");
+      if (metodo === 'tabpfn' && !usarTabpfn) return alert("Ative o TabPFN para usar esse método nesta execução.");
+      
+      if (metodo === 'tabpfn' && !priorlabsApiKey) {
+        return alert("Não é possível rodar o TabPFN sem a chave API. Favor desmarcar o TabPFN ou inserir a API Key.");
+      }
+
+      const termo_conflito = imputar.some(num => ignorar.includes(num));
+      if (termo_conflito) {
+        return alert ("Não escolha a mesma feature para ser imputada e ignorada!");
+      }
 
       const btn = this;
       btn.disabled = true;
@@ -513,10 +660,22 @@
       formData.append('metodo', metodo);
       formData.append('features_a_imputar', imputar.join(','));
       if (ignorar.length > 0) formData.append('ignorar', ignorar.join(','));
+      formData.append('usar_tabpfn', String(usarTabpfn));
+      if (priorlabsApiKey) formData.append('priorlabs_api_key', priorlabsApiKey);
 
       try {
         const res = await fetch('http://localhost:8000/imputar', { method: 'POST', body: formData });
+
+        if (!res.ok) {
+          // O FastAPI por padrão lança respostas de erro na chave { "detail": "mensagem..." }
+          const dataError = await res.json().catch(() => ({}));
+          const mensagemErro = dataError.detail || "Erro inesperado ao processar os dados.";
+          throw new Error(mensagemErro);
+        }
+
         const blob = await res.blob();
+
+
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -526,11 +685,16 @@
         const fallbackExtension = uploadedFile.name.includes('.') ? uploadedFile.name.split('.').pop() : 'csv';
         a.download = serverFilename || `${uploadedFile.name.replace(/\.[^.]+$/, '')}_imputado_${metodo}.${fallbackExtension}`;
         a.click();
+
+        // Dica: Libere a URL criada da memória após o download
+        window.URL.revokeObjectURL(url);
+
       } catch (err) {
-        alert("Erro na imputação.");
+        // Exibe a mensagem capturada da API ou um erro de rede genérico
+        alert(err.message || "Erro de conexão ao gerar imputação.");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = 'Aplicar Imputação e Baixar';
+        btn.innerHTML = 'Aplicar imputação e baixar.';
       }
     });
   </script>
